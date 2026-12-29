@@ -76,6 +76,7 @@ function svg(panel,cls){
   for(const p of panel.e){
     if(p[0]==='c') s+='<circle cx="'+p[2]+'" cy="'+p[3]+'" r="'+p[4]+'" fill="'+fillAttr(p[1],hid)+'" stroke="#151515" stroke-width="'+(p[4]<4?1:sw)+'"/>';
     else if(p[0]==='l') s+='<line x1="'+p[1]+'" y1="'+p[2]+'" x2="'+p[3]+'" y2="'+p[4]+'" stroke="#151515" stroke-width="'+sw+'" stroke-linecap="round"'+(p[5]?' stroke-dasharray="4 3"':'')+'/>';
+    else if(p[0]==='raw') s+=p[1];
     else if(p[0]==='t') s+='<text x="'+p[1]+'" y="'+p[2]+'" font-size="'+p[4]+'" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-weight="600" fill="#151515">'+String(p[3]).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>';
     else if(p[0]==='p'){const pts=[];for(let i=0;i<p[3].length;i+=2)pts.push(p[3][i]+','+p[3][i+1]);
       s+=(p[2]?'<polygon':'<polyline')+' points="'+pts.join(' ')+'" fill="'+(p[2]?fillAttr(p[1],hid):'none')+'" stroke="#151515" stroke-width="'+sw+'" stroke-linejoin="round"/>';}

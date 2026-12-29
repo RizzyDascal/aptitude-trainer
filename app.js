@@ -8,7 +8,7 @@ const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 const secs=ms=>(ms/1000).toFixed(ms<10000?1:0)+'s';
 const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200);}
-const CATPFX={SEQ:'seq',ODD:'odd',VER:'verb',LOG:'logic',ABS:'abstract',SPA:'spatial',COM:'compare',MAT:'math',COD:'code'};
+const CATPFX={SEQ:'seq',ODD:'odd',VER:'verb',LOG:'logic',ABS:'abstract',SPA:'spatial',COM:'compare',MAT:'math',COD:'code',REB:'rebus'};
 const catOfId=id=>CATPFX[id.slice(0,3)];
 const IS_APP=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const IS_PWA=!!document.querySelector('link[rel=manifest]');
@@ -58,7 +58,7 @@ const LVC=['#64748b','#64748b','#2563eb','#0d9488','#ea580c','#9333ea','#b91c1c'
 const lvColor=th=>LVC[E.clamp(Math.round(th),1,E.MAXL)];
 function levelTile(th){const L=E.clamp(Math.round(th),1,E.MAXL);const frac=L===E.MAXL&&th>=E.MAXL?1:E.clamp(th-(L-0.5),0,1);const next=L<E.MAXL?E.LEVELS[L+1]:null;
   return `<div class="lvtile" style="--lc:${lvColor(th)}"><div class="row" style="align-items:baseline;gap:8px"><div class="v">${th.toFixed(1)}</div><div class="lvname">${E.LEVELS[L]}</div></div><div class="lbar"><i style="width:${Math.round(frac*100)}%"></i></div><div class="l">${next?Math.round(frac*100)+'% of the way to '+next:'Top level'} · overall level</div></div>`;}
-const SCREEN=['screen','Level screening','30 questions (about 12 min) across all nine categories. Finds your level in each one quickly (up to Hard) and starts you there, so you skip the easy warm-up.','startScreen()','#7c3aed','◇'];
+const SCREEN=['screen','Level screening','30 questions (about 12 min) across all ten categories. Finds your level in each one quickly (up to Hard) and starts you there, so you skip the easy warm-up.','startScreen()','#7c3aed','◇'];
 const MODES=[['adaptive','Adaptive practice','Endless. Picks the category and difficulty for you, leaning on weaker areas. Feedback after each answer.','startAdaptive()','#2563eb','∞'],
  ['assess','Timed assessment','50 questions in 20 minutes across all nine categories, like a recruitment test. Review at the end.',"go('assess')",'#e11d48','⏱'],
  ['quick','Quick practice','A short session. Choose length, categories and difficulty.',"go('quick')",'#16a34a','⚡'],
@@ -138,7 +138,7 @@ function renderQ(){const s=SESS,q=s.qs[s.i],a=s.ans[s.i];const fig=q.ot==='f';co
   const foot=imm?(answered?`<div class="foot"><button class="btn" id="nextb" onclick="nextQ()">Next</button><span class="kbd">Enter ↵</span></div>`:`<div class="foot"><span class="kbd">Keys 1–${q.o.length} or A–${K[q.o.length-1]} to answer</span></div>`)
     :`<div class="foot"><button class="btn sec" onclick="navQ(-1)" ${s.i===0?'disabled':''}>← Prev</button><button class="btn" onclick="navQ(1)">${s.i===s.qs.length-1?'Finish':'Next →'}</button><button class="btn sec sm" onclick="flagQ()">${a.flag?'Unflag':'Flag'}</button><span class="sp"></span><span class="kbd">1–${q.o.length} answer · ←/→ move · F flag</span></div>
       <div class="navgrid">${s.qs.map((_,k)=>`<button class="${s.ans[k].choice!==null?'ans':''} ${k===s.i?'cur':''} ${s.ans[k].flag?'flag':''}" onclick="jumpQ(${k})">${k+1}</button>`).join('')}</div>`;
-  $('#app').innerHTML=`<div class="card">${head}${prog}<div class="qtext">${esc(q.p)}</div>${q.s?`<div class="stem ${q.pr?'prose':q.s.includes('\n')||q.s.length>40?'multi':''}">${esc(q.s)}</div>`:''}${stemVis(q.v)}<div class="opts ${fig?'f':''} ${q.o.length>6?'o8':''}">${opts}</div>${fb}${foot}</div>`;
+  $('#app').innerHTML=`<div class="card">${head}${prog}<div class="qtext">${esc(q.p)}</div>${q.s?`<div class="stem ${q.pr?'prose':q.s.includes('\n')||q.s.length>40?'multi':''}">${esc(q.s)}</div>`:''}${stemVis(q.v)}<div class="opts ${fig?'f':''} ${q.o.length>6?'o8':''} ${fig&&q.o[0].w>(q.o[0].h||100)*1.2?'wf':''}">${opts}</div>${fb}${foot}</div>`;
   const t=$('#tmr');if(t){if(s.mode==='assess')t.textContent=mmss(s.deadline-Date.now());else t.textContent=answered?'':secs(Date.now()-s.enter);}
   if(answered&&imm){const nb=$('#nextb');if(nb)nb.focus();}}
 window.choose=k=>{const s=SESS;if(!s||s.done)return;const q=s.qs[s.i],a=s.ans[s.i];const imm=s.mode!=='assess';if(imm&&a.choice!==null)return;
@@ -169,7 +169,7 @@ function catBreak(s){const rows={};s.qs.forEach((q,k)=>{const a=s.ans[k];const r
 function reviewList(s,filter){const K='ABCDEFGH';return s.qs.map((q,k)=>({q,a:s.ans[k],k})).filter(({a})=>filter==='all'||(filter==='wrong'&&!a.ok)||(filter==='flag'&&a.flag)).map(({q,a,k})=>{const fig=q.ot==='f';
   const optsH=q.o.map((o,oi)=>{const pos=a.perm.indexOf(oi);let cls='opt'+(q.mono?' mono':'');if(oi===q.a)cls+=' ok';else if(oi===a.choice)cls+=' bad';return {pos,h:`<div class="${cls}" style="cursor:default"><span class="k">${K[pos]}</span>${fig?figHTML(o):`<span>${esc(o)}</span>`}</div>`};}).sort((x,y)=>x.pos-y.pos).map(x=>x.h).join('');
   return `<div class="rev"><div class="small muted">Q${k+1} · ${E.CATNAME[q.c]} · ${E.FMT[q.f]||q.f} · ${E.LEVELS[q.d]} · ${a.choice===null?'<b style="color:var(--warn)">Not answered</b>':a.ok?'<b style="color:var(--ok)">Correct</b>':'<b style="color:var(--bad)">Incorrect</b>'}${a.ms?' · '+secs(a.ms):''}</div>
-   <div class="qtext" style="font-size:15px;margin-top:6px">${esc(q.p)}</div>${q.s?`<div class="stem ${q.pr?'prose':'multi'}">${esc(q.s)}</div>`:''}${stemVis(q.v)}<div class="opts ${fig?'f':''} ${q.o.length>6?'o8':''}">${optsH}</div><div class="fb">${esc(q.e)}<div class="tiny muted" style="margin-top:6px">${q.id}</div></div></div>`;}).join('')||'<p class="muted small">Nothing to show.</p>';}
+   <div class="qtext" style="font-size:15px;margin-top:6px">${esc(q.p)}</div>${q.s?`<div class="stem ${q.pr?'prose':'multi'}">${esc(q.s)}</div>`:''}${stemVis(q.v)}<div class="opts ${fig?'f':''} ${q.o.length>6?'o8':''} ${fig&&q.o[0].w>(q.o[0].h||100)*1.2?'wf':''}">${optsH}</div><div class="fb">${esc(q.e)}<div class="tiny muted" style="margin-top:6px">${q.id}</div></div></div>`;}).join('')||'<p class="muted small">Nothing to show.</p>';}
 let RF='wrong';
 function renderAssessResults(){const s=SESS;const n=s.qs.length,c=s.ans.filter(a=>a.ok).length,an=s.ans.filter(a=>a.choice!==null).length;const used=Math.min(s.opt.limit,Date.now()-s.start);
   $('#app').innerHTML=`<div class="card"><h3>Assessment complete</h3><div class="grid g4" style="margin:10px 0">
@@ -203,7 +203,7 @@ document.addEventListener('keydown',e=>{if(VIEW!=='session'||!SESS||SESS.done)re
 let STATCAT='all';
 function spark(vals,w,h){if(vals.length<2)return '<span class="tiny muted">–</span>';const mn=1,mx=6.5;const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-(v-mn)/(mx-mn)*h).toFixed(1)}`).join(' ');return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="1.6"/></svg>`;}
 function chart(){const H=S.hist;if(H.length<2)return '<p class="small muted">Complete a couple of sessions to see your progression.</p>';const W=820,Ht=220,pl=34,pb=22;const xs=i=>pl+i/(H.length-1)*(W-pl-10),ys=v=>10+(6.5-v)/5.5*(Ht-pb-10);
-  const series=STATCAT==='all'?H.map(h=>E.CATS.reduce((a,[c])=>a+(h.ab[c]||1.6),0)/E.CATS.length):H.map(h=>h.ab[STATCAT]||1.6);
+  const series=STATCAT==='all'?H.map(h=>E.CORE.reduce((a,[c])=>a+(h.ab[c]||1.6),0)/E.CORE.length):H.map(h=>h.ab[STATCAT]||1.6);
   let g='';for(let l=1;l<=6;l++)g+=`<line x1="${pl}" x2="${W-10}" y1="${ys(l)}" y2="${ys(l)}" stroke="var(--line)"/><text x="4" y="${ys(l)+4}" font-size="11" fill="var(--mute)">L${l}</text>`;
   const pts=series.map((v,i)=>`${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto">${g}<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>${series.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v)}" r="2.4" fill="var(--acc)"><title>${new Date(H[i].ts).toLocaleDateString()} · ${v.toFixed(2)}</title></circle>`).join('')}<text x="${pl}" y="${Ht-4}" font-size="11" fill="var(--mute)">First session</text><text x="${W-10}" y="${Ht-4}" font-size="11" fill="var(--mute)" text-anchor="end">Latest</text></svg>`;}
